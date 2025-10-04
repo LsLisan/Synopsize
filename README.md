@@ -1,4 +1,5 @@
 # 🧠 Synopsize - AI Text Summarizer
+![Synopsize UI](readmeAssets/Synopsize.png)
 
 An intelligent text summarization web application powered by Flask and NLTK.
 
