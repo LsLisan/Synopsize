@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="MD. Lisan Islam">
+    <meta name="description" content="Synopsize - AI-powered text summarization tool">
+    <meta name="creator" content="MD. Lisan Islam">
+    <title>Synopsize - AI Text Summarizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>Synopsize</h1>
+            </div>
+            <p class="subtitle">AI-Powered Text Summarization</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <p class="upload-text">Click to upload or drag & drop</p>
+                    <p class="upload-subtext">PDF, DOCX, PPTX, or TXT files</p>
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.pptx,.txt" hidden>
+                    <button class="upload-btn" id="uploadBtn">
+                        <i class="fas fa-upload"></i> Choose File
+                    </button>
+                </div>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="text-input-area">
+                    <textarea id="textInput" placeholder="Paste or type your text here..." rows="8"></textarea>
+                </div>
+
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <i class="fas fa-file"></i>
+                    <span id="fileName"></span>
+                    <button class="remove-file" id="removeFile">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Options Section -->
+            <section class="options-section">
+                <div class="option-group">
+                    <label for="categorySelect">
+                        <i class="fas fa-tag"></i> Content Type
+                    </label>
+                    <select id="categorySelect" class="select-input">
+                        <option value="paragraph">General Paragraph</option>
+                        <option value="normal_study">Normal Study</option>
+                        <option value="project_documentation">Project Documentation</option>
+                        <option value="research_paper">Research Paper</option>
+                        <option value="news">News Article</option>
+                        <option value="technical">Technical Document</option>
+                        <option value="story">Story/Narrative</option>
+                        <option value="business">Business Document</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label>
+                        <i class="fas fa-sliders-h"></i> Summary Length
+                    </label>
+                    <div class="length-tabs">
+                        <button class="length-tab active" data-type="percentage">Percentage</button>
+                        <button class="length-tab" data-type="words">Word Count</button>
+                    </div>
+                </div>
+
+                <!-- Percentage Input -->
+                <div class="length-input" id="percentageInput">
+                    <div class="slider-container">
+                        <input type="range" id="lengthSlider" min="10" max="100" value="30" class="slider">
+                        <div class="slider-value">
+                            <span id="sliderValue">30</span>%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Count Input -->
+                <div class="length-input" id="wordCountInput" style="display: none;">
+                    <div class="word-count-container">
+                        <input type="number" id="wordCount" min="10" max="10000" value="100" placeholder="Number of words">
+                        <span class="word-label">words</span>
+                    </div>
+                </div>
+
+                <button class="summarize-btn" id="summarizeBtn">
+                    <i class="fas fa-magic"></i> Summarize
+                </button>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Generating summary...</p>
+            </div>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="stats">
+                    <div class="stat-item">
+                        <i class="fas fa-file-alt"></i>
+                        <div>
+                            <span class="stat-value" id="originalLength">0</span>
+                            <span class="stat-label">Original Words</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-compress-alt"></i>
+                        <div>
+                            <span class="stat-value" id="summaryLength">0</span>
+                            <span class="stat-label">Summary Words</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-percentage"></i>
+                        <div>
+                            <span class="stat-value" id="compressionRatio">0</span>%
+                            <span class="stat-label">Compression</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-output">
+                    <div class="summary-header">
+                        <h3>Summary</h3>
+                        <button class="copy-btn" id="copyBtn" title="Copy to clipboard">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="summary-text" id="summaryText"></div>
+                </div>
+            </section>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                <i class="fas fa-heart"></i> Crafted with intelligence by
+                <span class="author-easter-egg" title="Click me!" onclick="revealEasterEgg()">
+                    Synopsize Team
+                </span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
